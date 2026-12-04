@@ -60,6 +60,19 @@ Gold tables: `dim_vessel`, `dim_port`, `dim_maritime_area`, `dim_date`,
 `dim_aid_to_navigation`, `fact_position_reports`, `fact_voyage_updates`,
 `fact_vessel_activity`, `fact_port_calls`, `fact_daily_vessel_activity`.
 
+## Dashboard
+
+After the pipeline has written `data/maritime_serving.duckdb`, start the app:
+
+```bat
+streamlit run dashboard/app.py
+```
+
+Phase 1 covers the Overview page, Phase 2 covers the Vessel movement page,
+Phase 3 covers the Ports and calls page, Phase 4 covers the Voyages and fleet
+page, and Phase 5 covers the Daily trends and coverage page. All five pages are
+complete.
+
 ## Read the data
 
 Use the **serving copy**, never the warehouse while the daemon is running.
@@ -118,6 +131,7 @@ All settings live in `.env`. The ones you are likely to change:
 | `AIS_DB_PATH` | `data/maritime_prod.duckdb` | warehouse file |
 | `AIS_SERVING_MODE` | `both` (`.env.example`) | `duckdb`, `parquet`, `both` or `none` |
 | `AIS_TRANSFORM_INTERVAL_SECONDS` | `60` | Gold refresh / publish cadence |
+| `DASHBOARD_DB_PATH` | `data/maritime_serving.duckdb` | serving file read by the dashboard |
 | `AIS_BOUNDING_BOXES` | Malacca / Singapore Strait | area to subscribe to |
 | `AIS_STREAM_OPEN_TIMEOUT_SECONDS` | `60` | WebSocket handshake timeout |
 
@@ -125,16 +139,16 @@ Every other option is documented inline in `.env.example`.
 
 ## Troubleshooting
 
-- **`timed out during opening handshake`** — aisstream can be slow. Raise
+- **`timed out during opening handshake`**: aisstream can be slow. Raise
   `AIS_STREAM_OPEN_TIMEOUT_SECONDS` (for example `90`) and restart.
-- **`Cannot open file ... being used by another process`** — the daemon holds
+- **`Cannot open file ... being used by another process`**: the daemon holds
   `maritime_prod.duckdb`. Stop it, or read `maritime_serving.duckdb` instead.
-- **Power BI shows blocked queries** — add `access_mode=READ_ONLY` to the ODBC
+- **Power BI shows blocked queries**: add `access_mode=READ_ONLY` to the ODBC
   connection string (see above).
-- **No port calls after a short run** — a call needs at least
+- **No port calls after a short run**: a call needs at least
   `AIS_MIN_PORT_DWELL_MINUTES` (default 10) of continuous presence, so a
   few-minute test produces none.
-- **`Serving file swap failed`** in the log — a dashboard is holding the serving
+- **`Serving file swap failed`** in the log: a dashboard is holding the serving
   file open. Close it and the next cycle republishes.
 
 ## Notes
@@ -147,8 +161,8 @@ Every other option is documented inline in `.env.example`.
 
 ## More detail
 
-- [`docs/STAR_SCHEMA.md`](docs/STAR_SCHEMA.md) — Gold table reference
-- [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md) — design record
-- [`docs/ENRICHMENT.md`](docs/ENRICHMENT.md) — enrichment phases 1–10
-- [`docs/ais_pipeline_specification.md`](docs/ais_pipeline_specification.md) — original spec
-- [`datasets/README.md`](datasets/README.md) — reference data provenance
+- [`docs/STAR_SCHEMA.md`](docs/STAR_SCHEMA.md): Gold table reference
+- [`docs/IMPLEMENTATION_NOTES.md`](docs/IMPLEMENTATION_NOTES.md): design record
+- [`docs/ENRICHMENT.md`](docs/ENRICHMENT.md): enrichment phases 1-10
+- [`docs/ais_pipeline_specification.md`](docs/ais_pipeline_specification.md): original spec
+- [`datasets/README.md`](datasets/README.md): reference data provenance
